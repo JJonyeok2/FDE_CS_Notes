@@ -5,6 +5,24 @@ import { defineConfig } from 'vitepress'
 const REPO_NAME = 'FDE_CS_Notes'
 const GITHUB_USER = 'JJonyeok2'
 
+// 제목으로 앵커 id를 만드는 함수. VitePress 기본값과 같되 마지막에 NFC로 다시 합친다.
+// 기본값은 NFKD로 분해한 채로 끝나서 한글 제목의 id가 자모로 쪼개진다(예: ㅇㅛㅊㅓㅇ).
+// 그러면 문서에 손으로 쓴 ./01-network-http#요청-한-건의-여정 같은 링크가 맞지 않는다.
+const rControl = /[\u0000-\u001f]/g
+const rSpecial = /[\s~`!@#$%^&*()\-_+=[\]{}|\\;:"'“”‘’<>,.?/]+/g
+const rCombining = /[̀-ͯ]/g
+const slugify = (str) =>
+  str
+    .normalize('NFKD')
+    .replace(rCombining, '')
+    .normalize('NFC')
+    .replace(rControl, '')
+    .replace(rSpecial, '-')
+    .replace(/-{2,}/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .replace(/^(\d)/, '_$1')
+    .toLowerCase()
+
 const topics = [
   { text: '1. 네트워크와 HTTP', link: '/01-network-http' },
   { text: '2. API와 인증', link: '/02-api-auth' },
@@ -22,6 +40,14 @@ const fieldTopics = [
   { text: '11. 트러블슈팅 방법론', link: '/11-troubleshooting' },
   { text: '12. 고객 요구사항과 PoC', link: '/12-customer-poc' },
   { text: '13. 테스트', link: '/13-testing' }
+]
+
+const labTopics = [
+  { text: '20. 소켓으로 HTTP 서버 만들기', link: '/20-c-http-server' },
+  { text: '21. PHP 게시판과 버튼 한 번의 여정', link: '/21-php-board' },
+  { text: '22. 포트포워딩과 터널', link: '/22-port-forwarding' },
+  { text: '23. 부하 테스트', link: '/23-load-test' },
+  { text: '24. 서버를 죽이는 입력', link: '/24-bad-input' }
 ]
 
 const aiTopics = [
@@ -43,6 +69,7 @@ export default defineConfig({
   base: `/${REPO_NAME}/`,
   cleanUrls: true,
   lastUpdated: true,
+  markdown: { anchor: { slugify } },
   themeConfig: {
     nav: [
       { text: '홈', link: '/' },
@@ -60,6 +87,7 @@ export default defineConfig({
         ]
       },
       { text: 'CS 기초', items: topics },
+      { text: '웹 백엔드 실습', items: labTopics },
       { text: 'FDE 실무', items: fieldTopics },
       { text: 'AI 엔지니어링', items: aiTopics },
       { text: '고객과 산업', items: customerTopics },

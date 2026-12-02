@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>내가 만든 서버</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <h1>C로 만든 서버가 보낸 페이지</h1>
+  <p>이 페이지 하나를 그리려고 브라우저는 요청을 몇 번 보냈을까? 서버 터미널을 보자.</p>
+
+  <form method="POST" action="/echo">
+    <label>이름 <input name="name" value="홍길동"></label>
+    <label>내용 <input name="msg" value="hello & bye"></label>
+    <button type="submit">보내기</button>
+  </form>
+</body>
+</html>

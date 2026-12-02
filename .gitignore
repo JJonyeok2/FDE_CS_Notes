@@ -2,3 +2,11 @@ node_modules
 docs/.vitepress/dist
 docs/.vitepress/cache
 .DS_Store
+
+# 실습 중 생기는 파일
+labs/php-board/data/
+labs/c-http-server/server
+labs/c-http-server/weak
+labs/c-http-server/step[0-9]
+labs/load-test/result*
+__pycache__/

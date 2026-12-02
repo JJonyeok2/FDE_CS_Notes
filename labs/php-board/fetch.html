@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>fetch로 글쓰기</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <h1>fetch로 글쓰기</h1>
+  <p>write.php와 같은 일을 하지만 페이지가 새로 열리지 않는다. 개발자 도구의 Network 탭에서 두 방식을 비교하자.</p>
+
+  <form id="post-form">
+    <label>글쓴이 <input name="author"></label>
+    <label>제목 <input name="title"></label>
+    <label>내용 <textarea name="body" rows="4"></textarea></label>
+    <button type="submit">등록</button>
+  </form>
+  <p id="message"></p>
+  <ul id="list"></ul>
+  <p><a href="/index.php">목록</a></p>
+
+  <script>
+    const form = document.getElementById('post-form');
+    const message = document.getElementById('message');
+    const list = document.getElementById('list');
+
+    async function loadList() {
+      const res = await fetch('/api.php');
+      const data = await res.json();
+      list.replaceChildren(...data.posts.map((p) => {
+        const li = document.createElement('li');
+        li.textContent = `${p.id}. ${p.title} (${p.author})`; // textContent라서 태그가 해석되지 않는다
+        return li;
+      }));
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault(); // 이 줄이 없으면 브라우저가 폼을 원래 방식대로 보내 버린다
+      const body = Object.fromEntries(new FormData(form));
+      const res = await fetch('/api.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        message.textContent = `${data.id}번 글로 저장했습니다`;
+        form.reset();
+        loadList();
+      } else {
+        message.textContent = JSON.stringify(data.errors ?? data.error);
+      }
+    });
+
+    loadList();
+  </script>
+</body>
+</html>
